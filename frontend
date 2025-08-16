@@ -1,0 +1,972 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Image,
+  SafeAreaView,
+  StatusBar,
+  FlatList,
+  Modal,
+  Dimensions,
+  Alert,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const { width, height } = Dimensions.get('window');
+
+// Couleurs thème Lokira
+const colors = {
+  primary: '#059669',
+  primaryLight: '#10b981',
+  secondary: '#f59e0b',
+  background: '#f8fafc',
+  white: '#ffffff',
+  gray100: '#f3f4f6',
+  gray300: '#d1d5db',
+  gray500: '#6b7280',
+  gray700: '#374151',
+  gray900: '#1f2937',
+  success: '#10b981',
+  warning: '#f59e0b',
+  error: '#ef4444',
+};
+
+// Composant SplashScreen
+const SplashScreen = ({ onFinish }) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onFinish();
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <LinearGradient colors={[colors.primary, colors.primaryLight]} style={styles.splashContainer}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+      <View style={styles.splashContent}>
+        <View style={styles.logoContainer}>
+          <Text style={styles.logoEmoji}>🌱</Text>
+        </View>
+        <Text style={styles.appName}>Lokira</Text>
+        <Text style={styles.appSubtitle}>Circuits courts gabonais</Text>
+        <View style={styles.loadingContainer}>
+          <View style={styles.loadingBar}>
+            <View style={styles.loadingProgress} />
+          </View>
+        </View>
+      </View>
+    </LinearGradient>
+  );
+};
+
+// Composant ProfileChoice
+const ProfileChoice = ({ onSelectProfile }) => {
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.white} />
+      <ScrollView contentContainerStyle={styles.profileChoiceContainer}>
+        <View style={styles.profileHeader}>
+          <View style={styles.profileLogo}>
+            <Text style={styles.logoEmoji}>🌱</Text>
+          </View>
+          <Text style={styles.profileTitle}>Bienvenue sur Lokira</Text>
+          <Text style={styles.profileSubtitle}>Choisissez votre profil d'utilisation</Text>
+        </View>
+
+        <View style={styles.profileCards}>
+          <TouchableOpacity 
+            style={styles.profileCard}
+            onPress={() => onSelectProfile('buyer')}
+          >
+            <View style={styles.profileIcon}>
+              <Text style={styles.profileEmoji}>🛒</Text>
+            </View>
+            <Text style={styles.profileCardTitle}>Acheter des produits locaux</Text>
+            <Text style={styles.profileCardSubtitle}>Découvrez les produits frais du Gabon</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.profileCard}
+            onPress={() => onSelectProfile('seller')}
+          >
+            <View style={styles.profileIcon}>
+              <Text style={styles.profileEmoji}>🏪</Text>
+            </View>
+            <Text style={styles.profileCardTitle}>Vendre mes produits locaux</Text>
+            <Text style={styles.profileCardSubtitle}>Mettez en avant vos produits gabonais</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+// Composant Onboarding
+const OnboardingScreen = ({ onComplete }) => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    {
+      emoji: '🥕',
+      title: 'Produits locaux et frais',
+      subtitle: 'Découvrez les meilleurs produits du Gabon, directement des producteurs à votre table.',
+    },
+    {
+      emoji: '👨‍🌾',
+      title: 'Soutenez les producteurs',
+      subtitle: 'Chaque achat contribue directement au développement de l\'économie gabonaise.',
+    },
+    {
+      emoji: '⚡',
+      title: 'Achat rapide et simple',
+      subtitle: 'Commandez en quelques clics et récupérez vos produits rapidement près de chez vous.',
+    },
+  ];
+
+  const nextSlide = () => {
+    if (currentSlide < slides.length - 1) {
+      setCurrentSlide(currentSlide + 1);
+    } else {
+      onComplete();
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.onboardingContainer}>
+        <View style={styles.slideContent}>
+          <View style={styles.slideIllustration}>
+            <Text style={styles.slideEmoji}>{slides[currentSlide].emoji}</Text>
+          </View>
+          <Text style={styles.slideTitle}>{slides[currentSlide].title}</Text>
+          <Text style={styles.slideSubtitle}>{slides[currentSlide].subtitle}</Text>
+        </View>
+
+        <View style={styles.slideFooter}>
+          <View style={styles.dots}>
+            {slides.map((_, index) => (
+              <View
+                key={index}
+                style={[styles.dot, index === currentSlide && styles.activeDot]}
+              />
+            ))}
+          </View>
+          <TouchableOpacity style={styles.primaryButton} onPress={nextSlide}>
+            <Text style={styles.primaryButtonText}>
+              {currentSlide === slides.length - 1 ? 'Commencer' : 'Suivant'}
+            </Text>
+          </TouchableOpacity>
+          {currentSlide < slides.length - 1 && (
+            <TouchableOpacity style={styles.secondaryButton} onPress={onComplete}>
+              <Text style={styles.secondaryButtonText}>Passer</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// Composant d'inscription
+const SignUpScreen = ({ onComplete }) => {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    phone: '',
+    email: '',
+  });
+
+  const handleSubmit = () => {
+    if (formData.firstName && formData.phone) {
+      onComplete();
+    } else {
+      Alert.alert('Erreur', 'Veuillez remplir les champs obligatoires');
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.formContainer}>
+        <Text style={styles.formTitle}>Créer mon compte</Text>
+        <Text style={styles.formSubtitle}>Accédez aux produits locaux du Gabon</Text>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Prénom</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Votre prénom"
+            value={formData.firstName}
+            onChangeText={(text) => setFormData({...formData, firstName: text})}
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Numéro de téléphone</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="+241 XX XX XX XX"
+            value={formData.phone}
+            onChangeText={(text) => setFormData({...formData, phone: text})}
+            keyboardType="phone-pad"
+          />
+        </View>
+
+        <View style={styles.formGroup}>
+          <Text style={styles.label}>Email (optionnel)</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="votre@email.com"
+            value={formData.email}
+            onChangeText={(text) => setFormData({...formData, email: text})}
+            keyboardType="email-address"
+          />
+        </View>
+
+        <TouchableOpacity style={styles.primaryButton} onPress={handleSubmit}>
+          <Text style={styles.primaryButtonText}>Créer mon compte</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.loginLink}>
+          Déjà un compte ? <Text style={styles.linkText}>Se connecter</Text>
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+// Composant OTP
+const OTPScreen = ({ onComplete }) => {
+  const [otp, setOtp] = useState(['', '', '', '']);
+
+  const handleOtpChange = (value, index) => {
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+  };
+
+  const handleVerify = () => {
+    if (otp.every(digit => digit !== '')) {
+      onComplete();
+    } else {
+      Alert.alert('Erreur', 'Veuillez saisir le code complet');
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.otpContainer}>
+        <View style={styles.otpHeader}>
+          <View style={styles.otpIcon}>
+            <Text style={styles.otpEmoji}>📱</Text>
+          </View>
+          <Text style={styles.otpTitle}>Vérification</Text>
+          <Text style={styles.otpSubtitle}>Code envoyé au +241 XX XX XX XX</Text>
+        </View>
+
+        <View style={styles.otpInputContainer}>
+          <Text style={styles.otpLabel}>Saisissez le code reçu par SMS</Text>
+          <View style={styles.otpInputs}>
+            {otp.map((digit, index) => (
+              <TextInput
+                key={index}
+                style={styles.otpInput}
+                value={digit}
+                onChangeText={(value) => handleOtpChange(value, index)}
+                keyboardType="numeric"
+                maxLength={1}
+              />
+            ))}
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.primaryButton} onPress={handleVerify}>
+          <Text style={styles.primaryButtonText}>Vérifier</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.resendText}>
+          Code non reçu ? <Text style={styles.linkText}>Renvoyer</Text>
+        </Text>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// Composant HomeScreen principal
+const HomeScreen = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState('Tous');
+
+  const filters = ['Tous', 'Légumes', 'Fruits', 'Céréales', '< 2km'];
+
+  const products = [
+    {
+      id: 1,
+      name: 'Plantains',
+      producer: 'Ferme Obame - Libreville',
+      price: '1000 XAF/régime',
+      distance: '1.2 km',
+      emoji: '🍌',
+      gradient: [colors.secondary, '#f97316'],
+    },
+    {
+      id: 2,
+      name: 'Manioc',
+      producer: 'Plantation Nzeng - Franceville',
+      price: '500 XAF/kg',
+      distance: '0.8 km',
+      emoji: '🥔',
+      gradient: [colors.primaryLight, colors.primary],
+    },
+    {
+      id: 3,
+      name: 'Ignames',
+      producer: 'Coopérative Oyem',
+      price: '800 XAF/kg',
+      distance: '2.1 km',
+      emoji: '🍠',
+      gradient: ['#8b5cf6', '#7c3aed'],
+    },
+  ];
+
+  const renderProduct = ({ item }) => (
+    <View style={styles.productCard}>
+      <LinearGradient colors={item.gradient} style={styles.productImage}>
+        <Text style={styles.productEmoji}>{item.emoji}</Text>
+        <View style={styles.distanceBadge}>
+          <Text style={styles.distanceText}>{item.distance}</Text>
+        </View>
+      </LinearGradient>
+      <View style={styles.productInfo}>
+        <Text style={styles.productName}>{item.name}</Text>
+        <View style={styles.producerInfo}>
+          <Text style={styles.producerEmoji}>🏪</Text>
+          <Text style={styles.producerName}>{item.producer}</Text>
+        </View>
+        <View style={styles.productFooter}>
+          <Text style={styles.productPrice}>{item.price}</Text>
+          <View style={styles.localBadge}>
+            <Text style={styles.localBadgeText}>Local</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={colors.primary} />
+      
+      {/* Header */}
+      <LinearGradient colors={[colors.primary, colors.primaryLight]} style={styles.header}>
+        <Text style={styles.headerTitle}>Produits près de chez vous</Text>
+      </LinearGradient>
+
+      {/* Content */}
+      <View style={styles.content}>
+        {/* Search Bar */}
+        <View style={styles.searchBar}>
+          <Text style={styles.searchIcon}>🔍</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Rechercher des produits locaux..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+
+        {/* Filter Chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterContainer}>
+          {filters.map((filter) => (
+            <TouchableOpacity
+              key={filter}
+              style={[
+                styles.filterChip,
+                selectedFilter === filter && styles.activeFilterChip,
+              ]}
+              onPress={() => setSelectedFilter(filter)}
+            >
+              <Text
+                style={[
+                  styles.filterChipText,
+                  selectedFilter === filter && styles.activeFilterChipText,
+                ]}
+              >
+                {filter}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Products List */}
+        <FlatList
+          data={products}
+          renderItem={renderProduct}
+          keyExtractor={(item) => item.id.toString()}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.productsList}
+        />
+      </View>
+
+      {/* Bottom Navigation */}
+      <View style={styles.bottomNav}>
+        <TouchableOpacity style={[styles.navItem, styles.activeNavItem]}>
+          <Text style={styles.navEmoji}>🏠</Text>
+          <Text style={[styles.navText, styles.activeNavText]}>Accueil</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.navItem}>
+          <Text style={styles.navEmoji}>🔍</Text>
+          <Text style={styles.navText}>Recherche</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.navItem}>
+          <Text style={styles.navEmoji}>🛒</Text>
+          <Text style={styles.navText}>Panier</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.navItem}>
+          <Text style={styles.navEmoji}>👤</Text>
+          <Text style={styles.navText}>Profil</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+// Composant principal App
+const App = () => {
+  const [currentScreen, setCurrentScreen] = useState('splash');
+  const [userProfile, setUserProfile] = useState(null);
+
+  const handleSplashFinish = () => {
+    setCurrentScreen('profileChoice');
+  };
+
+  const handleProfileSelect = (profile) => {
+    setUserProfile(profile);
+    setCurrentScreen('onboarding');
+  };
+
+  const handleOnboardingComplete = () => {
+    setCurrentScreen('signup');
+  };
+
+  const handleSignupComplete = () => {
+    setCurrentScreen('otp');
+  };
+
+  const handleOtpComplete = () => {
+    setCurrentScreen('home');
+  };
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'splash':
+        return <SplashScreen onFinish={handleSplashFinish} />;
+      case 'profileChoice':
+        return <ProfileChoice onSelectProfile={handleProfileSelect} />;
+      case 'onboarding':
+        return <OnboardingScreen onComplete={handleOnboardingComplete} />;
+      case 'signup':
+        return <SignUpScreen onComplete={handleSignupComplete} />;
+      case 'otp':
+        return <OTPScreen onComplete={handleOtpComplete} />;
+      case 'home':
+        return <HomeScreen />;
+      default:
+        return <SplashScreen onFinish={handleSplashFinish} />;
+    }
+  };
+
+  return renderScreen();
+};
+
+// Styles
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  // Splash Screen Styles
+  splashContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  splashContent: {
+    alignItems: 'center',
+  },
+  logoContainer: {
+    width: 100,
+    height: 100,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  logoEmoji: {
+    fontSize: 40,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: colors.white,
+    marginBottom: 10,
+  },
+  appSubtitle: {
+    fontSize: 16,
+    color: colors.white,
+    opacity: 0.9,
+  },
+  loadingContainer: {
+    marginTop: 50,
+  },
+  loadingBar: {
+    width: 40,
+    height: 4,
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 2,
+  },
+  loadingProgress: {
+    width: '60%',
+    height: '100%',
+    backgroundColor: colors.white,
+    borderRadius: 2,
+  },
+
+  // Profile Choice Styles
+  profileChoiceContainer: {
+    padding: 20,
+    justifyContent: 'center',
+    minHeight: height - 100,
+  },
+  profileHeader: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  profileLogo: {
+    width: 80,
+    height: 80,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  profileTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    marginBottom: 10,
+  },
+  profileSubtitle: {
+    fontSize: 16,
+    color: colors.gray500,
+  },
+  profileCards: {
+    gap: 30,
+  },
+  profileCard: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    padding: 30,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.1,
+    shadowRadius: 25,
+    elevation: 8,
+  },
+  profileIcon: {
+    width: 80,
+    height: 80,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  profileEmoji: {
+    fontSize: 36,
+    color: colors.white,
+  },
+  profileCardTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  profileCardSubtitle: {
+    fontSize: 16,
+    color: colors.gray500,
+    textAlign: 'center',
+  },
+
+  // Onboarding Styles
+  onboardingContainer: {
+    flex: 1,
+    justifyContent: 'space-between',
+    padding: 20,
+  },
+  slideContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  slideIllustration: {
+    width: 200,
+    height: 200,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  slideEmoji: {
+    fontSize: 60,
+    color: colors.white,
+  },
+  slideTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  slideSubtitle: {
+    fontSize: 16,
+    color: colors.gray500,
+    textAlign: 'center',
+    lineHeight: 24,
+  },
+  slideFooter: {
+    alignItems: 'center',
+  },
+  dots: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 20,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.gray300,
+  },
+  activeDot: {
+    backgroundColor: colors.primaryLight,
+  },
+
+  // Button Styles
+  primaryButton: {
+    backgroundColor: colors.primaryLight,
+    paddingVertical: 15,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  primaryButtonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 2,
+    borderColor: colors.primaryLight,
+    paddingVertical: 15,
+    paddingHorizontal: 30,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    color: colors.primaryLight,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+
+  // Form Styles
+  formContainer: {
+    padding: 20,
+    justifyContent: 'center',
+    minHeight: height - 100,
+  },
+  formTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  formSubtitle: {
+    fontSize: 16,
+    color: colors.gray500,
+    textAlign: 'center',
+    marginBottom: 40,
+  },
+  formGroup: {
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: colors.gray700,
+    marginBottom: 8,
+  },
+  input: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray300,
+    borderRadius: 12,
+    paddingVertical: 15,
+    paddingHorizontal: 15,
+    fontSize: 16,
+  },
+  loginLink: {
+    textAlign: 'center',
+    color: colors.gray500,
+    marginTop: 20,
+  },
+  linkText: {
+    color: colors.primaryLight,
+    fontWeight: '600',
+  },
+
+  // OTP Styles
+  otpContainer: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'center',
+  },
+  otpHeader: {
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  otpIcon: {
+    width: 80,
+    height: 80,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  otpEmoji: {
+    fontSize: 36,
+    color: colors.white,
+  },
+  otpTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    marginBottom: 10,
+  },
+  otpSubtitle: {
+    fontSize: 16,
+    color: colors.gray500,
+  },
+  otpInputContainer: {
+    marginBottom: 30,
+  },
+  otpLabel: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: colors.gray700,
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  otpInputs: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  otpInput: {
+    width: 50,
+    height: 60,
+    backgroundColor: colors.gray100,
+    borderWidth: 2,
+    borderColor: colors.gray300,
+    borderRadius: 12,
+    textAlign: 'center',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  resendText: {
+    textAlign: 'center',
+    color: colors.gray500,
+    marginTop: 20,
+  },
+
+  // Home Screen Styles
+  header: {
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.white,
+  },
+  content: {
+    flex: 1,
+    padding: 20,
+    paddingBottom: 90,
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 25,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 15,
+    elevation: 4,
+    gap: 12,
+  },
+  searchIcon: {
+    fontSize: 18,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+  },
+  filterContainer: {
+    marginBottom: 20,
+  },
+  filterChip: {
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray300,
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    marginRight: 10,
+  },
+  activeFilterChip: {
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primaryLight,
+  },
+  filterChipText: {
+    fontSize: 14,
+    color: colors.gray700,
+  },
+  activeFilterChipText: {
+    color: colors.white,
+  },
+  productsList: {
+    gap: 15,
+  },
+  productCard: {
+    backgroundColor: colors.white,
+    borderRadius: 15,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 4,
+  },
+  productImage: {
+    height: 120,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  productEmoji: {
+    fontSize: 40,
+    color: colors.white,
+  },
+  distanceBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    borderRadius: 20,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  distanceText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  productInfo: {
+    padding: 15,
+  },
+  productName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: colors.gray900,
+    marginBottom: 5,
+  },
+  producerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 8,
+  },
+  producerEmoji: {
+    fontSize: 14,
+  },
+  producerName: {
+    fontSize: 14,
+    color: colors.primary,
+    fontWeight: '500',
+  },
+  productFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  productPrice: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: colors.secondary,
+  },
+  localBadge: {
+    backgroundColor: '#dcfce7',
+    borderRadius: 20,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  localBadgeText: {
+    color: '#166534',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  // Bottom Navigation Styles
+  bottomNav: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 80,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.gray300,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  navItem: {
+    alignItems: 'center',
+    padding: 10,
+    gap: 5,
+  },
+  activeNavItem: {
+    // Add active state styling if needed
+  },
+  navEmoji: {
+    fontSize: 20,
+  },
